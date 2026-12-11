@@ -64,7 +64,8 @@
   {%- endif %}
 
   {# CSS #}
-  <link rel="stylesheet" href="{{ pathto('_static/' + style, 1) }}" type="text/css" />
+  {# The theme stylesheet (css/theme.css) is not linked here. Sphinx 8 has no 'style' variable, #}
+  {# and it adds the theme stylesheet to css_files, which the loop below links. #}
   <link rel="stylesheet" href="{{ pathto('_static/pygments.css', 1) }}" type="text/css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
   {%- for css in css_files %}
