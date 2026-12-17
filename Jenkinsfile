@@ -5,7 +5,7 @@ pipeline {
     agent { label 'linux' }
     options {
         timeout(time: 30, unit: 'MINUTES')
-        buildDiscarder(logRotator(numToKeepStr: '20', artifactNumToKeepStr: '5'))
+        buildDiscarder(logRotator(numToKeepStr: '5', artifactNumToKeepStr: '1'))
     }
     stages {
         stage('Checkout') {
@@ -32,6 +32,18 @@ pipeline {
         stage('Archive') {
             steps {
                 archiveArtifacts artifacts: 'docs/build/html/**', fingerprint: true, allowEmptyArchive: false
+            }
+        }
+    }
+    post {
+        cleanup {
+            // Delete the whole workspace after every build, so the agents don't run out of
+            // disk. cleanWs leaves the @tmp and @script folders next to the workspace, so those
+            // are removed too. A cleanup problem never fails the build.
+            catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS') {
+                cleanWs(deleteDirs: true, notFailBuild: true)
+                dir("${env.WORKSPACE}@tmp") { deleteDir() }
+                dir("${env.WORKSPACE}@script") { deleteDir() }
             }
         }
     }
